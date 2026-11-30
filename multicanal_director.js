@@ -874,20 +874,25 @@ function createSlotFeeder(slotIndex, tid, getSourceUrl) {
     slot.decoderStartedAt = Date.now();
     slot.currentUrl = url;
     let gotFrames = false;
-    let chunks = [];
-    let total = 0;
+    let frameBuf = Buffer.allocUnsafe(SLOT_FRAME_BYTES);
+    let frameOff = 0;
 
     proc.stdout.on('data', (chunk) => {
-      chunks.push(chunk);
-      total += chunk.length;
-      if (total < SLOT_FRAME_BYTES) return;
-      const buf = Buffer.concat(chunks, total);
-      let off = 0;
+      let srcOff = 0;
       let produced = 0;
-      while (buf.length - off >= SLOT_FRAME_BYTES) {
-        slot.queue.push(Buffer.from(buf.subarray(off, off + SLOT_FRAME_BYTES)));
-        off += SLOT_FRAME_BYTES;
-        produced++;
+      while (srcOff < chunk.length) {
+        const needed = SLOT_FRAME_BYTES - frameOff;
+        const avail = chunk.length - srcOff;
+        const toCopy = avail < needed ? avail : needed;
+        chunk.copy(frameBuf, frameOff, srcOff, srcOff + toCopy);
+        frameOff += toCopy;
+        srcOff += toCopy;
+        if (frameOff === SLOT_FRAME_BYTES) {
+          slot.queue.push(frameBuf);
+          frameBuf = Buffer.allocUnsafe(SLOT_FRAME_BYTES);
+          frameOff = 0;
+          produced++;
+        }
       }
       if (slot.queue.length > SLOT_MAX_QUEUE_FRAMES) {
         slot.queue.splice(0, slot.queue.length - SLOT_MAX_QUEUE_FRAMES);
@@ -899,9 +904,6 @@ function createSlotFeeder(slotIndex, tid, getSourceUrl) {
           slot.failCount = 0;
         }
       }
-      const rest = buf.subarray(off);
-      chunks = rest.length ? [Buffer.from(rest)] : [];
-      total = rest.length;
     });
 
     const onEnd = () => {
