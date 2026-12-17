@@ -316,7 +316,10 @@ function normalizeConfigSlides(cfg) {
     });
   }
 
-  // Garantizar las 2 publicidades globales de Pago Listo (inicio y medio del carrusel)
+  // Quitar banner estático previo si existía y garantizar las 6 piezas de video Pago Listo (1 inicio + 5 intercaladas)
+  cfg.lotterySections.publicidad.slides = cfg.lotterySections.publicidad.slides.filter(
+    s => s && s.id !== 'slide_pub_pagolisto_banner'
+  );
   const pagoListoDefaults = [
     {
       id: 'slide_pub_pagolisto_video',
@@ -325,20 +328,64 @@ function normalizeConfigSlides(cfg) {
       type: 'pub_custom_media',
       mediaType: 'video',
       mediaUrl: '/images/publicidad/pago_listo_visual_fx_animado.mp4',
-      name: '⚡ Pago Listo: Recarga Aquí (Video)',
+      name: '⚡ Pago Listo: Recarga Aquí (Todas las Operadoras)',
       enabled: true,
       duration: 11
     },
     {
-      id: 'slide_pub_pagolisto_banner',
-      serial: 'PublicidadPagoListo2',
-      order: 6,
+      id: 'slide_pub_pagolisto_digitel',
+      serial: 'PublicidadDigitel',
+      order: 2.5,
       type: 'pub_custom_media',
-      mediaType: 'image',
-      mediaUrl: '/images/publicidad/pago_listo_visual_fx_v2.png',
-      name: '⚡ Pago Listo: Recarga Aquí (Banner)',
+      mediaType: 'video',
+      mediaUrl: '/images/publicidad/pub_digitel_15s.mp4',
+      name: '📱 Pago Listo • Digitel (Planes y Recargas)',
       enabled: true,
-      duration: 15
+      duration: 16
+    },
+    {
+      id: 'slide_pub_pagolisto_movistar',
+      serial: 'PublicidadMovistar',
+      order: 4.5,
+      type: 'pub_custom_media',
+      mediaType: 'video',
+      mediaUrl: '/images/publicidad/pub_movistar_15s.mp4',
+      name: '📶 Pago Listo • Movistar (Planes y Recargas)',
+      enabled: true,
+      duration: 16
+    },
+    {
+      id: 'slide_pub_pagolisto_movilnet',
+      serial: 'PublicidadMovilnet',
+      order: 6.5,
+      type: 'pub_custom_media',
+      mediaType: 'video',
+      mediaUrl: '/images/publicidad/pub_movilnet_15s.mp4',
+      name: '📞 Pago Listo • Movilnet (Planes y Recargas)',
+      enabled: true,
+      duration: 16
+    },
+    {
+      id: 'slide_pub_pagolisto_inter',
+      serial: 'PublicidadInter',
+      order: 8.5,
+      type: 'pub_custom_media',
+      mediaType: 'video',
+      mediaUrl: '/images/publicidad/pub_inter_15s.mp4',
+      name: '🚀 Pago Listo • Inter (FibraHogar y TV)',
+      enabled: true,
+      duration: 16
+    },
+    {
+      id: 'slide_pub_pagolisto_simple',
+      serial: 'PublicidadSimple',
+      order: 10.5,
+      type: 'pub_custom_media',
+      mediaType: 'video',
+      mediaUrl: '/images/publicidad/pub_simple_15s.mp4',
+      name: '📡 Pago Listo • Simple (Simpletv y Simplefibra)',
+      enabled: true,
+      duration: 16
     }
   ];
   pagoListoDefaults.forEach(defItem => {
