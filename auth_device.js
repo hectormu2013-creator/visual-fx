@@ -315,6 +315,37 @@ function normalizeConfigSlides(cfg) {
       }
     });
   }
+
+  // Garantizar las 2 publicidades globales de Pago Listo (inicio y medio del carrusel)
+  const pagoListoDefaults = [
+    {
+      id: 'slide_pub_pagolisto_video',
+      serial: 'PublicidadPagoListo1',
+      order: 0,
+      type: 'pub_custom_media',
+      mediaType: 'video',
+      mediaUrl: '/images/publicidad/pago_listo_visual_fx_animado.mp4',
+      name: '⚡ Pago Listo: Recarga Aquí (Video)',
+      enabled: true,
+      duration: 11
+    },
+    {
+      id: 'slide_pub_pagolisto_banner',
+      serial: 'PublicidadPagoListo2',
+      order: 6,
+      type: 'pub_custom_media',
+      mediaType: 'image',
+      mediaUrl: '/images/publicidad/pago_listo_visual_fx_v2.png',
+      name: '⚡ Pago Listo: Recarga Aquí (Banner)',
+      enabled: true,
+      duration: 15
+    }
+  ];
+  pagoListoDefaults.forEach(defItem => {
+    if (!cfg.lotterySections.publicidad.slides.some(s => s && s.id === defItem.id)) {
+      cfg.lotterySections.publicidad.slides.push(JSON.parse(JSON.stringify(defItem)));
+    }
+  });
   return cfg;
 }
 

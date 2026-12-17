@@ -4440,6 +4440,28 @@ const DEFAULT_SCREEN_CONFIG = {
           duration: 16,
           title: '¿POR QUÉ APOSTAR CON NOSOTROS?',
           subtitle: 'Máxima solidez, transparencia absoluta y la mejor atención en taquilla'
+        },
+        {
+          id: 'slide_pub_pagolisto_video',
+          serial: 'PublicidadPagoListo1',
+          order: 0,
+          type: 'pub_custom_media',
+          mediaType: 'video',
+          mediaUrl: '/images/publicidad/pago_listo_visual_fx_animado.mp4',
+          name: '⚡ Pago Listo: Recarga Aquí (Video)',
+          enabled: true,
+          duration: 11
+        },
+        {
+          id: 'slide_pub_pagolisto_banner',
+          serial: 'PublicidadPagoListo2',
+          order: 6,
+          type: 'pub_custom_media',
+          mediaType: 'image',
+          mediaUrl: '/images/publicidad/pago_listo_visual_fx_v2.png',
+          name: '⚡ Pago Listo: Recarga Aquí (Banner)',
+          enabled: true,
+          duration: 15
         }
       ]
     }
@@ -7068,6 +7090,34 @@ function renderSlidePubAgencyIdentity(slide, stage) {
 window.renderSlidePubAgencyIdentity = renderSlidePubAgencyIdentity;
 
 // 4. Diapositiva: Beneficios Exclusivos de Nuestra Agencia (Requisito 5)
+function renderSlidePubCustomMedia(slide, stage) {
+  const isVideo = slide.mediaType === 'video' || (slide.mediaUrl && /\.(mp4|webm|ogg)$/i.test(slide.mediaUrl));
+  if (isVideo) {
+    stage.innerHTML = `
+      <div class="pub-showcase-slide" style="padding:0; background:#f3f6fc; display:flex; align-items:center; justify-content:center; width:100%; height:100%; overflow:hidden;">
+        <video id="pubCustomMediaVideo" src="${slide.mediaUrl}" autoplay playsinline loop style="width:100%; height:100%; object-fit:contain; display:block;"></video>
+      </div>
+    `;
+    const vid = document.getElementById('pubCustomMediaVideo');
+    if (vid) {
+      vid.volume = 0.85;
+      const playPromise = vid.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {
+          vid.muted = true;
+          vid.play().catch(() => {});
+        });
+      }
+    }
+  } else {
+    stage.innerHTML = `
+      <div class="pub-showcase-slide" style="padding:0; background:#f3f6fc; display:flex; align-items:center; justify-content:center; width:100%; height:100%; overflow:hidden;">
+        <img src="${slide.mediaUrl}" alt="${slide.name || 'Publicidad'}" style="width:100%; height:100%; object-fit:contain; display:block;" />
+      </div>
+    `;
+  }
+}
+
 function renderSlidePubAgencyBenefits(slide, stage) {
   const subtitle = slide.subtitle || 'Máxima solidez, transparencia absoluta y la mejor atención en taquilla';
 
@@ -7180,7 +7230,7 @@ function getActiveCarouselSlides() {
             section: 'publicidad',
             id: s.id || `slide_pub_${idx + 1}`,
             serial: s.serial || `Publicidad${idx + 1}`,
-            order: parseInt(s.order) || (idx + 9),
+            order: Number.isFinite(parseInt(s.order)) ? parseInt(s.order) : (idx + 9),
             name: s.name || `Publicidad Oficial #${idx + 1}`,
             duration: Math.max(5, parseInt(s.duration) || 16)
           });
@@ -7190,7 +7240,11 @@ function getActiveCarouselSlides() {
   }
 
   // Ordenar la cola de reproducción según la posición/orden personalizada del usuario
-  slidesQueue.sort((a, b) => (parseInt(a.order) || 99) - (parseInt(b.order) || 99));
+  slidesQueue.sort((a, b) => {
+    const oa = Number.isFinite(parseInt(a.order)) ? parseInt(a.order) : 99;
+    const ob = Number.isFinite(parseInt(b.order)) ? parseInt(b.order) : 99;
+    return oa - ob;
+  });
 
   if (slidesQueue.length === 0) {
     slidesQueue.push({
@@ -7271,6 +7325,8 @@ function renderCurrentCarouselSlide() {
         renderSlidePubAgencyIdentity(activeSlide, stage);
       } else if (activeSlide.type === 'pub_agency_benefits') {
         renderSlidePubAgencyBenefits(activeSlide, stage);
+      } else if (activeSlide.type === 'pub_custom_media') {
+        renderSlidePubCustomMedia(activeSlide, stage);
       } else if (activeSlide.type === 'estadisticas') {
         if (activeSlide.id?.includes('cold')) {
           renderStatsColdAnimalsSlide(activeSlide, stage);
@@ -7900,7 +7956,7 @@ function ensureLotterySectionsStructure() {
     }
     pub.slides.forEach((s, i) => {
       if (!s.serial) s.serial = `Publicidad${i + 1}`;
-      if (!s.order) s.order = i + 9;
+      if (s.order === undefined || s.order === null || s.order === '') s.order = i + 9;
       if (i === 0 && (!s.type || s.type === 'publicidad')) s.type = 'pub_rules_animalitos';
       if (i === 1 && (!s.type || s.type === 'publicidad')) s.type = 'pub_rules_triples';
       if (i === 2 && (!s.type || s.type === 'publicidad')) s.type = 'pub_agency_identity';
@@ -7934,6 +7990,13 @@ function ensureLotterySectionsStructure() {
       }
     });
   }
+
+  // Garantizar las 2 publicidades globales de Pago Listo (inicio y medio del carrusel)
+  defPubSlides.filter(d => d.type === 'pub_custom_media').forEach(defItem => {
+    if (!pub.slides.some(s => s && s.id === defItem.id)) {
+      pub.slides.push(JSON.parse(JSON.stringify(defItem)));
+    }
+  });
 }
 
 function renderResultadosSlidesEditor() {
